@@ -1,0 +1,26 @@
+{
+  "registered_cards": [
+    {
+      "id": 1,
+      "uid": "A1B2C3D4",
+      "owner_name": "Test User",
+      "email": "test@example.com",
+      "created_at": "2026-02-23T12:09:36.123Z"
+    }
+  ],
+  "access_logs": [
+    {
+      "id": 1,
+      "uid": "A1B2C3D4",
+      "action": "UNLOCK",
+      "status": "GRANTED",
+      "timestamp": "2026-02-23T12:09:45.192Z"
+    }
+  ],
+  "settings": {
+    "email_enabled": "true",
+    "notification_email": "",
+    "gmail_user": "",
+    "gmail_app_password": ""
+  }
+}

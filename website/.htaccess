@@ -1,0 +1,14 @@
+# Apache configuration for Smart Trashbin
+
+# Prevent directory listing
+Options -Indexes
+
+# Set default charset
+AddDefaultCharset UTF-8
+
+# If the request is for a real file or directory, serve it directly
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Only rewrite API calls to api.php
+RewriteRule ^api/(.*)$ api.php?path=api/$1 [QSA,L]

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Trashbin - Waste Tracking Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Login Page -->
+  <div id="loginPage" class="login-container">
+    <div class="login-box">
+      <div class="login-logo">♻️</div>
+      <h1>Smart Trashbin</h1>
+      <p class="login-subtitle">Waste Tracking Management System</p>
+      
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Enter username" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter password" required>
+        </div>
+        <div id="loginError" class="login-error"></div>
+        <button type="submit" class="btn btn-primary btn-full">Login</button>
+      </form>
+      
+      <div class="login-info">
+        <p>Default Accounts:</p>
+        <code>admin / admin123</code><br>
+        <code>teacher / teacher123</code><br>
+        <code>student / student123</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App (hidden until login) -->
+  <div id="mainApp" class="app-container" style="display: none;">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">♻️</div>
+        <h1>Smart Trashbin</h1>
+      </div>
+      
+      <nav class="nav-menu">
+        <a href="#" class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span>
+          Dashboard
+        </a>
+        <a href="#" class="nav-item nav-logs" data-page="logs">
+          <span class="nav-icon">📋</span>
+          Access Logs
+        </a>
+        <a href="#" class="nav-item nav-admin nav-teacher" data-page="cards">
+          <span class="nav-icon">💳</span>
+          Registered Cards
+        </a>
+        <a href="#" class="nav-item nav-admin nav-teacher" data-page="classes">
+          <span class="nav-icon">🏫</span>
+          Classes
+        </a>
+        <a href="#" class="nav-item nav-admin nav-teacher" data-page="locations">
+          <span class="nav-icon">📍</span>
+          Locations
+        </a>
+        <a href="#" class="nav-item nav-admin" data-page="users">
+          <span class="nav-icon">👥</span>
+          Users
+        </a>
+        <a href="#" class="nav-item nav-admin nav-teacher" data-page="settings">
+          <span class="nav-icon">⚙️</span>
+          Settings
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <span id="userName">User</span>
+          <span id="userRole" class="user-role">Role</span>
+        </div>
+        <button class="btn btn-secondary btn-logout" onclick="handleLogout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Dashboard Page -->
+      <section id="dashboard" class="page active">
+        <header class="page-header">
+          <h2>Dashboard</h2>
+          <p class="subtitle">Real-time waste tracking overview</p>
+        </header>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+              <span class="stat-value" id="totalCards">0</span>
+              <span class="stat-label">Total Cards</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+              <span class="stat-value" id="activeCards">0</span>
+              <span class="stat-label">Active Cards</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🔴</div>
+            <div class="stat-info">
+              <span class="stat-value" id="inactiveCards">0</span>
+              <span class="stat-label">Inactive Cards</span>
+            </div>
+          </div>
+          <div class="stat-card highlight">
+            <div class="stat-icon">📅</div>
+            <div class="stat-info">
+              <span class="stat-value" id="todayAccess">0</span>
+              <span class="stat-label">Today's Usage</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">🔓</div>
+            <div class="stat-info">
+              <span class="stat-value" id="grantedAccess">0</span>
+              <span class="stat-label">Access Granted</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🔒</div>
+            <div class="stat-info">
+              <span class="stat-value" id="deniedAccess">0</span>
+              <span class="stat-label">Access Denied</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="recent-activity">
+          <h3>Recent Activity</h3>
+          <div class="activity-list" id="recentActivity">
+            <div class="activity-item">
+              <div class="activity-icon loading">⏳</div>
+              <div class="activity-info">
+                <p>Loading recent activity...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Logs Page -->
+      <section id="logs" class="page">
+        <header class="page-header">
+          <h2>Access Logs</h2>
+          <p class="subtitle">Complete history of all access attempts</p>
+        </header>
+
+        <div class="filters">
+          <select id="logFilter" class="filter-select">
+            <option value="">All Status</option>
+            <option value="GRANTED">Granted</option>
+            <option value="DENIED">Denied</option>
+          </select>
+          <button class="btn btn-primary" onclick="loadLogs()">Apply Filter</button>
+          <button class="btn btn-secondary" onclick="refreshLogs()">↻ Refresh</button>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Card UID</th>
+                <th>Owner</th>
+                <th>Class</th>
+                <th>Location</th>
+                <th>Action</th>
+                <th>Status</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody">
+              <tr>
+                <td colspan="8" class="loading-cell">Loading logs...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination" id="pagination"></div>
+      </section>
+
+      <!-- Cards Page (Admin/Teacher only) -->
+      <section id="cards" class="page">
+        <header class="page-header">
+          <h2>Registered Cards</h2>
+          <p class="subtitle">Manage authorized RFID cards - activate/deactivate and assign locations</p>
+        </header>
+
+        <div class="action-bar">
+          <button class="btn btn-primary" onclick="showAddCardModal()">+ Add New Card</button>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Card UID</th>
+                <th>Owner Name</th>
+                <th>Class</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Registered Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="cardsTableBody">
+              <tr>
+                <td colspan="8" class="loading-cell">Loading cards...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Classes Page (Admin/Teacher only) -->
+      <section id="classes" class="page">
+        <header class="page-header">
+          <h2>Classes</h2>
+          <p class="subtitle">Manage class sections for card assignment</p>
+        </header>
+
+        <div class="action-bar">
+          <button class="btn btn-primary" onclick="showAddClassModal()">+ Add New Class</button>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Class Name</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="classesTableBody">
+              <tr>
+                <td colspan="3" class="loading-cell">Loading classes...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Locations Page (Admin/Teacher only) -->
+      <section id="locations" class="page">
+        <header class="page-header">
+          <h2>Locations</h2>
+          <p class="subtitle">Manage trashbin locations - assign cards to specific locations</p>
+        </header>
+
+        <div class="action-bar">
+          <button class="btn btn-primary" onclick="showAddLocationModal()">+ Add New Location</button>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Location Name</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="locationsTableBody">
+              <tr>
+                <td colspan="3" class="loading-cell">Loading locations...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Users Page (Admin only) -->
+      <section id="users" class="page">
+        <header class="page-header">
+          <h2>User Management</h2>
+          <p class="subtitle">Manage system users and their roles</p>
+        </header>
+
+        <div class="action-bar">
+          <button class="btn btn-primary" onclick="showAddUserModal()">+ Add New User</button>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <tr>
+                <td colspan="5" class="loading-cell">Loading users...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Settings Page (Admin/Teacher only) -->
+      <section id="settings" class="page">
+        <header class="page-header">
+          <h2>Settings</h2>
+          <p class="subtitle">Configure system preferences</p>
+        </header>
+
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3>📧 Email Notifications</h3>
+            <div class="form-group">
+              <label class="toggle-label">
+                <span>Enable Email Notifications</span>
+                <input type="checkbox" id="emailEnabled" onchange="updateEmailEnabled()">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="form-group">
+              <label for="notificationEmail">Notification Email Address</label>
+              <input type="email" id="notificationEmail" placeholder="admin@example.com">
+            </div>
+            <button class="btn btn-primary" onclick="saveEmailSettings()">Save Email Settings</button>
+          </div>
+
+          <div class="settings-card">
+            <h3>🔐 Gmail Configuration</h3>
+            <p class="help-text">Create an App Password in your Google Account security settings</p>
+            <div class="form-group">
+              <label for="gmailUser">Gmail Address</label>
+              <input type="email" id="gmailUser" placeholder="your-email@gmail.com">
+            </div>
+            <div class="form-group">
+              <label for="gmailPassword">App Password</label>
+              <input type="password" id="gmailPassword" placeholder="16-character app password">
+            </div>
+            <button class="btn btn-primary" onclick="saveGmailSettings()">Save Gmail Settings</button>
+          </div>
+
+          <div class="settings-card">
+            <h3>🔗 Device Configuration</h3>
+            <div class="form-group">
+              <label for="serverUrl">ESP8266 Server URL</label>
+              <input type="text" id="serverUrl" value="http://192.168.1.X:3000" readonly>
+            </div>
+            <p class="help-text">Update this in the firmware code for your ESP8266 device</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modals -->
+  <div id="addCardModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Register New Card</h3>
+        <span class="close" onclick="closeModal()">&times;</span>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="newCardUid">Card UID *</label>
+          <input type="text" id="newCardUid" placeholder="e.g., A1B2C3D4">
+        </div>
+        <div class="form-group">
+          <label for="newCardOwner">Owner Name *</label>
+          <input type="text" id="newCardOwner" placeholder="e.g., John Doe">
+        </div>
+        <div class="form-group">
+          <label for="newCardEmail">Email (Optional)</label>
+          <input type="email" id="newCardEmail" placeholder="owner@example.com">
+        </div>
+        <div class="form-group">
+          <label for="newCardClass">Class</label>
+          <select id="newCardClass">
+            <option value="">Select Class</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="newCardLocation">Location (Trashbin)</label>
+          <select id="newCardLocation">
+            <option value="">Select Location</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="toggle-label">
+            <span>Activate Card Immediately</span>
+            <input type="checkbox" id="newCardActive" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="registerCard()">Register Card</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="addClassModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Add New Class</h3>
+        <span class="close" onclick="closeModal()">&times;</span>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="newClassName">Class Name *</label>
+          <input type="text" id="newClassName" placeholder="e.g., Class 5A">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="addClass()">Add Class</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="addLocationModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Add New Location</h3>
+        <span class="close" onclick="closeModal()">&times;</span>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="newLocationName">Location Name *</label>
+          <input type="text" id="newLocationName" placeholder="e.g., Building A - Floor 1">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="addLocation()">Add Location</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="addUserModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Add New User</h3>
+        <span class="close" onclick="closeModal()">&times;</span>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="newUserName">Name *</label>
+          <input type="text" id="newUserName" placeholder="e.g., John Smith">
+        </div>
+        <div class="form-group">
+          <label for="newUserUsername">Username *</label>
+          <input type="text" id="newUserUsername" placeholder="e.g., john">
+        </div>
+        <div class="form-group">
+          <label for="newUserPassword">Password *</label>
+          <input type="password" id="newUserPassword" placeholder="Password">
+        </div>
+        <div class="form-group">
+          <label for="newUserRole">Role *</label>
+          <select id="newUserRole">
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="addUser()">Add User</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editCardModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Edit Card</h3>
+        <span class="close" onclick="closeModal()">&times;</span>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editCardUid">
+        <div class="form-group">
+          <label for="editCardOwner">Owner Name</label>
+          <input type="text" id="editCardOwner">
+        </div>
+        <div class="form-group">
+          <label for="editCardEmail">Email</label>
+          <input type="email" id="editCardEmail">
+        </div>
+        <div class="form-group">
+          <label for="editCardClass">Class</label>
+          <select id="editCardClass">
+            <option value="">Select Class</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="editCardLocation">Location</label>
+          <select id="editCardLocation">
+            <option value="">Select Location</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="updateCard()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

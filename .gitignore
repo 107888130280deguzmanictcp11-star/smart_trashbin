@@ -1,0 +1,16 @@
+# Dependencies
+server/node_modules/
+
+# Environment files (keep .env.example)
+server/.env
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
